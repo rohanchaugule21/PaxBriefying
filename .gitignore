@@ -1,0 +1,15 @@
+# Local database and webhook credentials
+config.ini
+.env
+.env.*
+*.pem
+*.crt
+*.cer
+*.key
+*.pfx
+*.p12
+
+# Runtime artifacts
+pax_briefing.log
+__pycache__/
+*.py[cod]

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Windows Task Scheduler definition for Daily PAX Briefing.
+
+  IMPORT STEPS:
+  1. Open Task Scheduler (taskschd.msc)
+  2. Action → Import Task...
+  3. Select this file
+  4. On the "General" tab, change "Run as" user to the account that has DB access
+  5. Tick "Run whether user is logged on or not"
+  6. Click OK and enter the user's Windows password
+
+  OR import via PowerShell (run as Administrator):
+    Register-ScheduledTask -Xml (Get-Content "C:\PAX\task_scheduler.xml" -Raw) `
+      -TaskName "Daily PAX Briefing" -Force
+-->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+
+  <RegistrationInfo>
+    <Date>2026-11-26T10:00:00</Date>
+    <Author>XSCORP\Rohan.Chaugule</Author>
+    <Description>Runs dmo.PaxCount daily and posts the detailed PAX briefing to Teams at 10 AM.</Description>
+  </RegistrationInfo>
+
+  <Triggers>
+    <CalendarTrigger>
+      <StartBoundary>2026-11-27T10:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <ScheduleByDay>
+        <DaysInterval>1</DaysInterval>
+      </ScheduleByDay>
+    </CalendarTrigger>
+  </Triggers>
+
+  <Principals>
+    <Principal id="Author">
+      <!-- Change this to the domain\username that has SQL Server access -->
+      <UserId>Rohan.Chaugule</UserId>
+      <LogonType>Password</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT1H</ExecutionTimeLimit>
+    <Enabled>true</Enabled>
+    <RunOnlyIfNetworkAvailable>true</RunOnlyIfNetworkAvailable>
+    <RestartOnFailure>
+      <Interval>PT10M</Interval>
+      <Count>2</Count>
+    </RestartOnFailure>
+  </Settings>
+
+  <Actions Context="Author">
+    <Exec>
+      <!--
+        CHANGE THIS PATH to wherever you saved the script.
+        Example: C:\PAX\pax_briefing.py
+      -->
+      <Command>C:\Python311\python.exe</Command>
+      <Arguments>"C:\PAX\pax_briefing.py"</Arguments>
+      <WorkingDirectory>C:\PAX</WorkingDirectory>
+    </Exec>
+  </Actions>
+
+</Task>
