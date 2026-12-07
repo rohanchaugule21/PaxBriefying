@@ -4,15 +4,15 @@ This setup runs `dmo.PaxCount` on the Windows machine, calculates yesterday's re
 
 ## 1. Install the local requirements
 
-Install Python 3.10 or newer, Microsoft ODBC Driver 17 for SQL Server, and these Python packages:
+Install Python 3.10 or newer and Microsoft ODBC Driver 17 for SQL Server. Install the Python packages listed in `requirements.txt`:
 
 ```powershell
-python -m pip install pyodbc pandas requests truststore
+python -m pip install -r requirements.txt
 ```
 
 ## 2. Configure SQL access and the Teams webhook locally
 
-Keep the existing `config.ini` on the machine that runs the task. Do not upload it, paste it into chat, or commit it. Preserve your current `[database]` and `[app]` values, then add this section:
+Copy `config.example.ini` to `config.ini` on the machine that runs the task. Fill in local values and keep `config.ini` out of Git. Do not upload it or paste it into chat. The configuration needs `[database]` and `[app]` values, plus this Teams setting:
 
 ```ini
 [teams]
@@ -21,7 +21,7 @@ webhook_url = paste_the_Teams_Workflows_webhook_URL_here
 
 Alternatively, set the Windows environment variable `PAX_TEAMS_WEBHOOK_URL` for the account that runs Task Scheduler. The environment variable takes precedence over the `[teams]` setting. The webhook URL is a secret; restrict access to it like a password.
 
-The script expects these existing config entries:
+The configuration shape is:
 
 ```ini
 [database]
@@ -34,11 +34,11 @@ password = ...
 customer_key = 1
 ```
 
-The script calls `EXEC dmo.PaxCount @CustomerKey = ?`. The procedure returns a rolling window based on `FlightDate`; Python selects yesterday using `event_Date`, which the procedure derives from `CAST(MaxEventTime AS date)`. Ask the database owner whether the procedure supports a date argument; if it does, passing the requested event date to SQL can avoid returning unnecessary history.
+The script calls `EXEC dmo.PaxCount @CustomerKey = ?`. The procedure returns its rolling window based on `FlightDate`; Python selects yesterday using `event_Date`, which the procedure derives from `CAST(MaxEventTime AS date)`. The Python call does not pass a date parameter. See [Data and metrics](docs/data-and-metrics.md) for the implications.
 
 ## 3. Connect the Teams workflow
 
-The Teams Workflows screen shows an active **Send webhook alerts to DailyPaxAgentUpdate** workflow. Use that workflow; do not create another one. Follow [POWER_AUTOMATE_SETUP.md](POWER_AUTOMATE_SETUP.md) to copy its webhook URL and place it in the local configuration above. The Python script sends each report part as an Adaptive Card, which this workflow expects.
+Use an active Teams Workflows webhook configured for the destination channel. Follow [POWER_AUTOMATE_SETUP.md](POWER_AUTOMATE_SETUP.md) to copy its webhook URL and place it in the local configuration above. The Python script sends each report part as an Adaptive Card, which the workflow expects.
 
 ## 4. Run once manually
 
@@ -67,7 +67,7 @@ In Task Scheduler, import the XML, select the account that can reach SQL Server,
 - Every airport-carrier combination present in the output.
 - A 24-hour profile for every airport in the output.
 
-Long reports are automatically divided into numbered posts and kept below the Teams message limit. The report cannot identify zero-activity airports absent from the stored procedure output; an authoritative airport list is needed to show those as zero. See [TEAMS_BRIEFING_TEMPLATE.md](TEAMS_BRIEFING_TEMPLATE.md) for metric assumptions and presentation details.
+Long reports are automatically divided into numbered posts and kept below the configured payload limit. The report cannot identify zero-activity airports absent from the stored procedure output; an authoritative airport list is needed to show those as zero. See [TEAMS_BRIEFING_TEMPLATE.md](TEAMS_BRIEFING_TEMPLATE.md) for current sections and interpretation notes.
 
 ## Important data definitions to confirm
 
@@ -80,3 +80,5 @@ Before treating the message as an operational source of record, confirm with the
 - Which time zone `FlightDate` and `hour` use.
 
 The script labels these calculations explicitly and reports unexpected passenger categories. A wrong source definition cannot be corrected by a language model or message template.
+
+For daily monitoring, recovery, and release guidance, see [the operations runbook](docs/operations-runbook.md). For credential and webhook handling, see [SECURITY.md](SECURITY.md).

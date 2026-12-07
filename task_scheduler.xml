@@ -17,14 +17,14 @@
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
 
   <RegistrationInfo>
-    <Date>2026-11-26T10:00:00</Date>
-    <Author>XSCORP\Rohan.Chaugule</Author>
+    <Date>2026-12-07T10:00:00</Date>
+    <Author>Daily PAX Briefing Agent</Author>
     <Description>Runs dmo.PaxCount daily and posts the detailed PAX briefing to Teams at 10 AM.</Description>
   </RegistrationInfo>
 
   <Triggers>
     <CalendarTrigger>
-      <StartBoundary>2026-11-27T10:00:00</StartBoundary>
+      <StartBoundary>2026-12-08T10:00:00</StartBoundary>
       <Enabled>true</Enabled>
       <ScheduleByDay>
         <DaysInterval>1</DaysInterval>
@@ -35,7 +35,7 @@
   <Principals>
     <Principal id="Author">
       <!-- Change this to the domain\username that has SQL Server access -->
-      <UserId>Rohan.Chaugule</UserId>
+      <UserId>REPLACE_WITH_DOMAIN\ACCOUNT</UserId>
       <LogonType>Password</LogonType>
       <RunLevel>LeastPrivilege</RunLevel>
     </Principal>
