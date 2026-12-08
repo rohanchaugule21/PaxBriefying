@@ -2,7 +2,7 @@
 
 ## Executive summary
 
-The Daily Pax Briefing Agent turns the output of the existing SQL Server procedure `dmo.PaxCount` into a daily operational summary and posts it to a Microsoft Teams channel. It is designed for airport operations teams and leaders who need a concise view of passenger activity without opening Power BI for the daily check.
+The Daily Pax Briefing Agent turns the daily passenger data at AAI Airports into a daily operational summary and posts it to a Microsoft Teams channel. It is designed for airport operations teams and leaders who need a concise view of passenger activity without opening Power BI for the daily check.
 
 The job runs on an existing Windows machine at 10:00 local time. Python calls the procedure, selects rows for the prior operational day, calculates totals and airport/carrier/hour breakdowns, and sends formatted Adaptive Card messages through an existing Teams Workflows webhook. The report is generated from fixed calculations and templates; it does not use a language model or send raw procedure rows to Teams.
 
